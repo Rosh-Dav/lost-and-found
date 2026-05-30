@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lost & Found</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="loading-overlay">
+  <span>Lost &amp; Found</span>
+  <div class="loading-dot">
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">🔍</div>
+        Lost &amp; Found
+      </div>
+      <div class="header-actions">
+        <div id="user-info">
+          <span id="user-email"></span>
+          <button class="btn btn-ghost btn-sm" onclick="signOut()">Sign out</button>
+        </div>
+        <button class="btn btn-primary" id="new-item-btn" style="display:none" onclick="openModal()">
+          + Report Item
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- AUTH SCREEN -->
+    <div id="auth-screen">
+      <div class="auth-card">
+        <h2>Welcome back 👋</h2>
+        <p>Sign in to report or browse lost &amp; found items in your community.</p>
+        <div class="auth-tabs">
+          <button class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+          <button class="auth-tab"        onclick="switchTab('signup')">Create Account</button>
+        </div>
+        <div id="login-form">
+          <div class="field">
+            <label>Email address</label>
+            <input type="email" id="login-email" placeholder="you@email.com" />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="login-password" placeholder="••••••••"
+                   onkeydown="if(event.key==='Enter') doLogin()" />
+          </div>
+          <div class="error-msg" id="login-error"></div>
+          <button class="btn btn-primary" id="login-btn"
+                  style="width:100%; margin-top:8px; justify-content:center"
+                  onclick="doLogin()">Sign In</button>
+        </div>
+        <div id="signup-form" style="display:none">
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" id="signup-name" placeholder="Your name" />
+          </div>
+          <div class="field">
+            <label>Email address</label>
+            <input type="email" id="signup-email" placeholder="you@email.com" />
+          </div>
+          <div class="field">
+            <label>Phone (optional)</label>
+            <input type="tel" id="signup-phone" placeholder="+91 98765 43210" />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="signup-password" placeholder="Min. 6 characters" />
+          </div>
+          <div class="error-msg" id="signup-error"></div>
+          <button class="btn btn-primary" id="signup-btn"
+                  style="width:100%; margin-top:8px; justify-content:center"
+                  onclick="doSignup()">Create Account</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- APP SCREEN -->
+    <div id="app-screen">
+      <div class="page-hero">
+        <h1>Community Lost &amp; Found</h1>
+        <p>Browse reported items or report something you lost or found.</p>
+      </div>
+      <div class="stats-bar">
+        <div class="stat-card">
+          <div class="stat-icon total">📦</div>
+          <div><div class="stat-label">Total Items</div><div class="stat-value" id="stat-total">0</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon lost">🔴</div>
+          <div><div class="stat-label">Lost Items</div><div class="stat-value" id="stat-lost">0</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon found">🟢</div>
+          <div><div class="stat-label">Found Items</div><div class="stat-value" id="stat-found">0</div></div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="toolbar-search">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Search items…" oninput="filterItems()" />
+        </div>
+        <div class="filter-group">
+          <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+          <button class="filter-btn lost"   onclick="setFilter('lost', this)">Lost</button>
+          <button class="filter-btn found"  onclick="setFilter('found', this)">Found</button>
+          <button class="filter-btn"        onclick="setFilter('mine', this)">Mine</button>
+        </div>
+      </div>
+      <div class="cards-grid" id="cards-grid">
+        <div class="empty-state">
+          <div class="empty-icon">📭</div>
+          <h3>No items yet</h3>
+          <p>Be the first to report a lost or found item.</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- REPORT MODAL -->
+<div class="modal-backdrop" id="report-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Report an Item</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="type-selector">
+      <div class="type-option lost selected" id="type-lost" onclick="selectType('lost')">
+        <span class="type-emoji">😔</span><span class="type-label">I Lost It</span>
+      </div>
+      <div class="type-option found" id="type-found" onclick="selectType('found')">
+        <span class="type-emoji">🎉</span><span class="type-label">I Found It</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Item Name *</label>
+      <input type="text" id="item-name" placeholder="e.g. Blue wallet, iPhone 14, Keys" />
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Category *</label>
+        <select id="item-category">
+          <option value="">Select category</option>
+          <option>Electronics</option>
+          <option>Wallet / Purse</option>
+          <option>Keys</option>
+          <option>Bag / Backpack</option>
+          <option>Jewellery</option>
+          <option>Clothing</option>
+          <option>Documents / ID</option>
+          <option>Pet</option>
+          <option>Toy / Accessory</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="item-date" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Location *</label>
+      <input type="text" id="item-location" placeholder="e.g. Central Park, Platform 3 CST" />
+    </div>
+    <div class="field">
+      <label>Description</label>
+      <textarea id="item-desc" placeholder="Describe the item — color, brand, any identifying features…"></textarea>
+    </div>
+    <div class="field">
+      <label>Contact Name *</label>
+      <input type="text" id="contact-name" placeholder="Your name" />
+    </div>
+    <div class="field">
+      <label>Contact Phone / Email *</label>
+      <input type="text" id="contact-info" placeholder="How should people reach you?" />
+    </div>
+    <div class="error-msg" id="form-error"></div>
+    <div style="display:flex; gap:10px; margin-top:20px">
+      <button class="btn btn-secondary" style="flex:1; justify-content:center" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary"   style="flex:1; justify-content:center" onclick="submitItem()" id="submit-btn">Submit Report</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT MODAL -->
+<div class="modal-backdrop" id="contact-modal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <div class="modal-title">Contact Details</div>
+      <button class="modal-close" onclick="closeContactModal()">✕</button>
+    </div>
+    <div id="contact-body"></div>
+    <button class="btn btn-secondary"
+            style="width:100%; justify-content:center; margin-top:16px"
+            onclick="closeContactModal()">Close</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- SCRIPTS (type=module so ES imports work) -->
+<script type="module" src="app.js"></script>
+
+</body>
+</html>
